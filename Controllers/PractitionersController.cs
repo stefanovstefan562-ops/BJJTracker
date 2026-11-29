@@ -43,6 +43,7 @@ namespace BjjTracker.Controllers
         [Authorize(Roles = "Practitioner")]
         public async Task<IActionResult> Create(PractitionerViewModel model)
         {
+            await ValidateAcademyAsync(model);
             if (!ModelState.IsValid)
             {
                 ViewBag.Academy = await _academyService.GetAllAsync();
@@ -101,6 +102,7 @@ namespace BjjTracker.Controllers
             {
                 return Forbid();
             }
+            await ValidateAcademyAsync(model);
             if (!ModelState.IsValid)
             {
                 ViewBag.Academy = await _academyService.GetAllAsync();
@@ -138,6 +140,13 @@ namespace BjjTracker.Controllers
             var practitioners = await _practitionerService.GetAllAsync();
             return View(_mapper.Map<List<PractitionerViewModel>>(practitioners));
 
+        }
+        private async Task ValidateAcademyAsync(PractitionerViewModel model)
+        {
+            if (model.AcademyId != null && await _academyService.GetByIdAsync(model.AcademyId.Value) == null)
+            {
+                ModelState.AddModelError(nameof(PractitionerViewModel.AcademyId), "Please choose a valid academy.");
+            }
         }
     }
 }
