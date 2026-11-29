@@ -49,5 +49,28 @@ namespace BjjTracker.Tests.Services
             // Assert
             Assert.False(result);
         }
+        [Fact]
+        public async Task GetAllAsync_WithoutAcademy_ReturnsAll()
+        {
+            // Arrange
+            using var context = TestDbContextFactory.Create();
+            context.Attendances.AddRange(
+                new Attendance
+                {
+                    TrainingSession = new TrainingSession { Id = 1, DateOfTheTraining = new DateOnly(2027, 10, 10), Academy = new Academy { Id = 1, AcademyName = "First Club" } },
+                    Practitioner = new Practitioner { Id = 1, FirstName = "Stefan", LastName = "Stefanov" }
+                },
+                new Attendance
+                {
+                    TrainingSession = new TrainingSession { Id = 2, DateOfTheTraining = new DateOnly(2027, 10, 11), Academy = new Academy { Id = 2, AcademyName = "Second Club" } },
+                    Practitioner = new Practitioner { Id = 2, FirstName = "Georgi", LastName = "Velkov" }
+                });
+            await context.SaveChangesAsync();
+            var service = new AttendanceService(new Repository<Attendance>(context));
+            // Act
+            var result = await service.GetAllAsync();
+            // Assert
+            Assert.Equal(2, result.Count);
+        }
     }
 }
