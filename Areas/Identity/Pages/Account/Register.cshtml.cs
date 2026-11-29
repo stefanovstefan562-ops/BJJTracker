@@ -137,6 +137,7 @@ namespace BjjTracker.Areas.Identity.Pages.Account
                 {
                     _logger.LogInformation("User created a new account with password.");
                     await _userManager.AddToRoleAsync(user, Input.AccountType);
+                    await _userManager.AddToRoleAsync(user, "User");
                     if (Input.AccountType == "Academy")
                     {
                         TempData["WelcomeMessage"] = "Your academy account was created!!!";

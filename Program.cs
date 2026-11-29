@@ -20,7 +20,7 @@ builder.Services.AddScoped<ITrainingSessionService, TrainingSessionService>();
 builder.Services.AddScoped<IAttendanceService, AttendanceService>();
 builder.Services.AddScoped<ISparringSessionService, SparringSessionService>();
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
-builder.Services.AddAutoMapper(cfg => cfg.AddMaps(typeof(Program))); 
+builder.Services.AddAutoMapper(cfg => cfg.AddMaps(typeof(Program)));
 builder.Services.AddDefaultIdentity<ApplicationUser>
     (options => { options.SignIn.RequireConfirmedAccount = false; options.User.RequireUniqueEmail = true; })
     .AddRoles<IdentityRole>()
@@ -59,7 +59,7 @@ using (var scope = app.Services.CreateScope())
 {
     var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
 
-    foreach (var roleName in new[] { "Academy", "Practitioner", "Administrator" })
+    foreach (var roleName in new[] { "User", "Academy", "Practitioner", "Administrator" })
     {
         if (!await roleManager.RoleExistsAsync(roleName))
         {
@@ -82,6 +82,14 @@ using (var scope = app.Services.CreateScope())
         if (result.Succeeded)
         {
             await userManager.AddToRoleAsync(admin, "Administrator");
+        }
+    }
+    foreach (var existingUser in await userManager.Users.ToListAsync())
+    {
+        if (!await userManager.IsInRoleAsync(existingUser, "Administrator")
+            && !await userManager.IsInRoleAsync(existingUser, "User"))
+        {
+            await userManager.AddToRoleAsync(existingUser, "User");
         }
     }
 }
