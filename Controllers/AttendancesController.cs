@@ -70,6 +70,10 @@ namespace BjjTracker.Controllers
 
             model.PractitionerId = user.PractitionerId.Value;
 
+            if (await _trainingSessionService.GetByIdAsync(model.TrainingSessionId) == null)
+            {
+                return NotFound();
+            }
             if (await _attendanceService.ExistsAsync(model.TrainingSessionId, model.PractitionerId))
             {
                 ModelState.AddModelError(string.Empty, "You are already registered for this training session.");
