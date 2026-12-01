@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace BjjTracker.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = "Academy, Practitioner, Administrator")]
     public class PractitionersController : Controller
     {
         private readonly IPractitionerService _practitionerService;
