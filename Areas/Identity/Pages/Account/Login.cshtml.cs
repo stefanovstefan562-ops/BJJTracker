@@ -22,11 +22,12 @@ namespace BjjTracker.Areas.Identity.Pages.Account
     {
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly ILogger<LoginModel> _logger;
-
-        public LoginModel(SignInManager<ApplicationUser> signInManager, ILogger<LoginModel> logger)
+        private readonly UserManager<ApplicationUser> _userManager;
+        public LoginModel(SignInManager<ApplicationUser> signInManager, UserManager<ApplicationUser> userManager, ILogger<LoginModel> logger)
         {
             _signInManager = signInManager;
             _logger = logger;
+            _userManager = userManager;
         }
 
         /// <summary>
@@ -135,6 +136,23 @@ namespace BjjTracker.Areas.Identity.Pages.Account
 
             // If we got this far, something failed, redisplay form
             return Page();
+        }
+        public async Task<IActionResult> OnPostGuestAsync(string returnUrl = null)
+        {
+            returnUrl ??= Url.Content("~/");
+            ReturnUrl = returnUrl;
+
+            var guest = await _userManager.FindByEmailAsync("guestAccount@bjjtracker.com");
+
+            if (guest == null)
+            {
+                ModelState.AddModelError(string.Empty, "The guest account is not available.");
+                return Page();
+            }
+            await _signInManager.SignInAsync(guest, isPersistent: false);
+            _logger.LogInformation("Guest signed in.");
+
+            return LocalRedirect(returnUrl);
         }
     }
 }

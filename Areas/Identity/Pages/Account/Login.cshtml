@@ -33,6 +33,9 @@
                 <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Register as a new user</a>
             </p>
         </form>
+        <form method="post" asp-page-handler="Guest" asp-route-returnUrl="@Model.ReturnUrl" class="mt-2">
+            <button type="submit" class="w-100 btn btn-outline-secondary">Continue as guest</button>
+        </form>
     </div>
 </div>
 
