@@ -95,6 +95,18 @@ using (var scope = app.Services.CreateScope())
             await userManager.AddToRoleAsync(existingUser, "User");
         }
     }
+    const string guestEmail = "guestAccount@bjjtracker.com";
+
+    if (await userManager.FindByEmailAsync(guestEmail) == null)
+    {
+        var guest = new ApplicationUser { UserName = guestEmail, Email = guestEmail };
+        var guestResult = await userManager.CreateAsync(guest, Guid.NewGuid().ToString("N") + "aA1!");
+
+        if (guestResult.Succeeded)
+        {
+            await userManager.AddToRoleAsync(guest, "User");
+        }
+    }
 }
 
 app.Run();
