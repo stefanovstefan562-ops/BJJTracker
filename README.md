@@ -80,8 +80,33 @@ BJJ Tracker is a web application built with ASP.NET Core MVC for owners of Brazi
 | `MSSQL_SA_PASSWORD` | `.env` | Password of the SQL Server `sa` user. It must have at least 8 characters, with upper-case, lower-case letters and digits. Avoid the characters `;` and `"`, because the same password is used in the connection string. |
 | `ConnectionStrings:DefaultConnection` | user secrets | Connection string to the `BjjTrackerDb` database. |
 
+### Roles and permissions
+The application has four roles. The roles are created automatically when the application starts.
+
+| Role | How to get it | What it can do |
+|---|---|---|
+| `User` | The built-in guest account has only this role. It is also added to every registered account | Read-only access: the academies, the techniques and the upcoming trainings on the home page |
+| `Academy` | Choose **Academy** when registering | Manage the own academy and its training sessions, share techniques |
+| `Practitioner` | Choose **Practitioner** when registering | Manage the own practitioner profile, record attendances and sparring sessions |
+| `Administrator` | Created from the configuration (see below) | Access to the Admin area and read access to the training sessions, practitioners, attendances and sparring sessions |
+
+Academies and practitioners can change or delete only their own records (academy, training sessions, attendances and sparring sessions). This is checked on the server and not only in the interface. The techniques are a shared catalog, so every academy can add and edit them.
+
+### Guest mode
+The login page has a **Continue as guest** button. It signs in a built-in guest account without a registration and without a password, so a visitor can explore the application. The guest has only the `User` role and can only read: the list of academies, the techniques and the upcoming trainings on the home page. The other pages are protected on the server, so typing their address gives *Access denied*.
+
+The guest account is created automatically when the application starts. Its password is random and is never stored or shown, so it can only be used through the button.
+
+### Administrator account
+The administrator is not registered through the website. It is created at startup from two user secrets. Replace the values with your own:
+```
+dotnet user-secrets set "Admin:Email" "YOUR_ADMIN_EMAIL"
+dotnet user-secrets set "Admin:Password" "YOUR_ADMIN_PASSWORD"
+```
+The password must meet the Identity password rules. After the next start, log in with these credentials and use the **Admin** link in the menu.
+
 ### First use
-Register a new account and choose **Academy** or **Practitioner**. The two roles are created automatically when the application starts.
+Register a new account and choose **Academy** or **Practitioner**, or use **Continue as guest** on the login page.
 
 ### Basic flow
 **Academy**
