@@ -41,6 +41,10 @@ namespace BjjTracker.Controllers
             {
                 return RedirectToAction("Index", "TrainingSessions");
             }
+            if (trainingSession.DateOfTheTraining < DateOnly.FromDateTime(DateTime.Today))
+            {
+                return RedirectToAction("Index", "TrainingSessions");
+            }
             var user = await _userManager.GetUserAsync(User);
             if (user == null)
             {
@@ -70,9 +74,15 @@ namespace BjjTracker.Controllers
 
             model.PractitionerId = user.PractitionerId.Value;
 
-            if (await _trainingSessionService.GetByIdAsync(model.TrainingSessionId) == null)
+            var trainingSession = await _trainingSessionService.GetByIdAsync(model.TrainingSessionId);
+
+            if (trainingSession == null)
             {
                 return NotFound();
+            }
+            if (trainingSession.DateOfTheTraining < DateOnly.FromDateTime(DateTime.Today))
+            {
+                ModelState.AddModelError(string.Empty, "You cannot register for a training that has already taken place.");
             }
             if (await _attendanceService.ExistsAsync(model.TrainingSessionId, model.PractitionerId))
             {
