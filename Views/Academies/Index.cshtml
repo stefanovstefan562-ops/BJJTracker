@@ -30,7 +30,7 @@
                         <a asp-action="Edit" asp-route-id="@academy.Id" class="btn btn-sm btn-outline-primary">Edit</a>
                         <a asp-controller="TrainingSessions" asp-action="Create" asp-route-academyId="@academy.Id" class="btn btn-sm btn-outline-success">Add Training Session</a>
                     }
-                    @if (User.IsInRole("Academy") || User.IsInRole("Practitioner") || User.IsInRole("Administrator"))
+                    @if (User.IsInRole("Practitioner") || User.IsInRole("Administrator") || (User.IsInRole("Academy") && userAcademyId == academy.Id))
                     {
                         <a asp-controller="Attendances" asp-action="Index" asp-route-academyId="@academy.Id" class="btn btn-sm btn-outline-info">Attendances</a>
                     }
