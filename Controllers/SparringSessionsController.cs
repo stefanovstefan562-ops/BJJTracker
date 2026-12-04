@@ -30,6 +30,17 @@ namespace BjjTracker.Controllers
             _userManager = userManager;
             _mapper = mapper;
         }
+        private async Task<List<TrainingSession>> GetPastAttendedTrainingsAsync(int practitionerId)
+        {
+            var today = DateOnly.FromDateTime(DateTime.Today);
+            var attendances = await _attendanceService.GetAllByPractitionerAsync(practitionerId);
+
+            return attendances
+            .Select(a => a.TrainingSession)
+            .OfType<TrainingSession>()
+            .Where(t => t.DateOfTheTraining <= today)
+            .ToList();
+        }
         [Authorize(Roles = "Practitioner")]
         public async Task<IActionResult> Create()
         {
@@ -42,16 +53,16 @@ namespace BjjTracker.Controllers
             {
                 return RedirectToAction("Create", "Practitioners");
             }
-            var attendances = await _attendanceService.GetAllByPractitionerAsync(user.PractitionerId.Value);
-            if (!attendances.Any())
+            var trainings = await GetPastAttendedTrainingsAsync(user.PractitionerId.Value);
+            if (!trainings.Any())
             {
-                TempData["WelcomeMessage"] = "Register attendance for a training first, then you can add sparring sessions.";
+                TempData["WelcomeMessage"] = "You can add a sparring session only for a training you attended that has already taken place.";
                 return RedirectToAction("Index", "TrainingSessions");
             }
-            ViewBag.TrainingSessions = attendances.Select(a => a.TrainingSession);
+            ViewBag.TrainingSessions = trainings;
             return View();
         }
-        [HttpPost]
+            [HttpPost]
         [Authorize(Roles = "Practitioner")]
         public async Task<IActionResult> Create(SparringSessionViewModel model)
         {
@@ -67,13 +78,16 @@ namespace BjjTracker.Controllers
             model.PractitionerId = user.PractitionerId.Value;
             if (!await _attendanceService.ExistsAsync(model.TrainingSessionId, user.PractitionerId.Value))
             {
-                ModelState.AddModelError(nameof(SparringSession.TrainingSessionId),
-                    "You can add a sparring session only for a training you attended.");
+                ModelState.AddModelError(nameof(SparringSession.TrainingSessionId), "You can add a sparring session only for a training you attended.");
+            }
+            var trainingSession = await _trainingSessionService.GetByIdAsync(model.TrainingSessionId);
+            if (trainingSession != null && trainingSession.DateOfTheTraining > DateOnly.FromDateTime(DateTime.Today))
+            {
+                ModelState.AddModelError(nameof(SparringSession.TrainingSessionId), "You can add a sparring session only for a training that has already taken place.");
             }
             if (!ModelState.IsValid)
             {
-                var attendances = await _attendanceService.GetAllByPractitionerAsync(user.PractitionerId.Value);
-                ViewBag.TrainingSessions = attendances.Select(a => a.TrainingSession);
+                ViewBag.TrainingSessions = await GetPastAttendedTrainingsAsync(user.PractitionerId.Value);
                 return View(model);
             }
 
@@ -103,9 +117,7 @@ namespace BjjTracker.Controllers
             {
                 return Forbid();
             }
-            var attendances = await _attendanceService.GetAllByPractitionerAsync(user.PractitionerId.Value);
-       
-            ViewBag.TrainingSessions = attendances.Select(a => a.TrainingSession);
+            ViewBag.TrainingSessions = await GetPastAttendedTrainingsAsync(user.PractitionerId.Value);
             return View(_mapper.Map<SparringSessionViewModel>(existing));
         }
         [HttpPost]
@@ -135,10 +147,15 @@ namespace BjjTracker.Controllers
                 ModelState.AddModelError(nameof(SparringSession.TrainingSessionId),
                     "You can add a sparring session only for a training you attended.");
             }
+            var trainingSession = await _trainingSessionService.GetByIdAsync(model.TrainingSessionId);
+            if (trainingSession != null && trainingSession.DateOfTheTraining > DateOnly.FromDateTime(DateTime.Today))
+            {
+                ModelState.AddModelError(nameof(SparringSession.TrainingSessionId),
+                    "You can add a sparring session only for a training that has already taken place.");
+            }
             if (!ModelState.IsValid)
             {
-                var attendances = await _attendanceService.GetAllByPractitionerAsync(user.PractitionerId.Value);
-                ViewBag.TrainingSessions = attendances.Select(a => a.TrainingSession);
+                ViewBag.TrainingSessions = await GetPastAttendedTrainingsAsync(user.PractitionerId.Value);
                 return View(model);
             }
             existing.TrainingSessionId = model.TrainingSessionId;
