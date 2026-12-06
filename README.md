@@ -121,3 +121,61 @@ Register a new account and choose **Academy** or **Practitioner**, or use **Cont
 3. Check when and which training sessions you have attended.
 4. For every attended training, add a sparring session: who you sparred with, their belt and academy, and the result.
 5. Watch the techniques uploaded by the academies to prepare for future sessions.
+
+## Architecture
+
+The application is an ASP.NET Core MVC project (.NET 9) split into layers. Each layer has one responsibility, and the layers talk to each other through interfaces that are registered with dependency injection.
+
+```
+Controllers  ->  Services  ->  Repositories  ->  Data (EF Core, SQL Server)
+     |               |
+ ViewModels      Models (entities)
+     |
+   Views
+```
+
+### Project structure
+
+| Folder | Purpose |
+|---|---|
+| `Controllers` | MVC controllers. They handle requests, check ownership and roles, and call the services. They contain no database code. |
+| `Services` | Business logic (for example the rules for attendances and sparring sessions). Controllers depend on service interfaces. |
+| `Repositories` | Generic repository over EF Core. Services use it instead of working with `DbContext` directly. |
+| `Data` | `ApplicationDbContext`, EF Core migrations and the `DbSeeder` that fills the database with sample data. |
+| `Models` | Entities (`Models/Enums` holds the enumerations). |
+| `ViewModels` | Models used by the views. Entities are never sent directly to the browser, which also protects against over-posting. |
+| `Mapping` | AutoMapper profiles that map entities to ViewModels and back. |
+| `Validation` | Custom validation attributes. |
+| `TagHelpers` | Custom tag helper (`<duration>`). |
+| `ViewComponents` | `UpcomingTrainings` view component, shown on the home page. |
+| `Views` | Razor views, one folder per controller, plus `Shared` (layout, partials, `Components`). |
+| `Areas/Admin` | Administration area, available only to the `Administrator` role. |
+| `Areas/Identity` | ASP.NET Core Identity pages (Login, Register), including the "Continue as guest" button. |
+| `wwwroot` | Static files (CSS, JavaScript). |
+| `.github/workflows` | GitHub Actions workflow. |
+| `BjjTracker.Tests` | Unit tests for the services (`Services` folder). |
+
+### Entities
+
+`Academy`, `Practitioner`, `TrainingSession`, `Attendance`, `SparringSession`, `Technique` and `ApplicationUser` (the Identity user).
+
+Enumerations (`Models/Enums`): `BeltRank`, `SparringResult`, `TechniquePosition`, `TypeOfTheTraining`.
+
+### Services
+
+Each service has an interface and an implementation, and is registered with dependency injection:
+
+`AcademyService`, `PractitionerService`, `TrainingSessionService`, `AttendanceService`, `SparringSessionService`, `TechniqueService`.
+
+### Repositories
+
+`IRepository<T>` and its generic implementation `Repository<T>` provide the common data access (read, add, update, delete) for all entities.
+
+### Design decisions
+
+- **Generic repository + services.** Data access is in one place; the business rules are in services, so they can be unit tested without a web server.
+- **ViewModels + AutoMapper.** The views depend only on ViewModels, so a change in an entity does not break the pages.
+- **Dependency injection.** Services, repositories and the `DbContext` are registered in `Program.cs` and injected through constructors.
+- **Pagination.** Lists use a reusable `PagedResult<T>`.
+- **Areas.** The administration part is separated from the public part and protected at the area level.
+- **Shared techniques catalog.** Techniques are a shared catalog; any academy can add and edit them.
