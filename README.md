@@ -152,7 +152,6 @@ Controllers  ->  Services  ->  Repositories  ->  Data (EF Core, SQL Server)
 | `Areas/Admin` | Administration area, available only to the `Administrator` role. |
 | `Areas/Identity` | ASP.NET Core Identity pages (Login, Register), including the "Continue as guest" button. |
 | `wwwroot` | Static files (CSS, JavaScript). |
-| `.github/workflows` | GitHub Actions workflow. |
 | `BjjTracker.Tests` | Unit tests for the services (`Services` folder). |
 
 ### Entities
