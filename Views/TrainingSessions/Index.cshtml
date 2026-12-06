@@ -2,6 +2,7 @@
 @{
 	ViewData["Title"] = "Training Sessions";
 	var userAcademyId = (int?)ViewBag.UserAcademyId;
+	var today = DateOnly.FromDateTime(DateTime.Today);
 }
 <h1 class="mb-4">Training Sessions</h1>
 <form asp-action="Index" method="get" class="row g-2 mb-3">
@@ -37,7 +38,7 @@
 					{
 						<a asp-action="Edit" asp-route-id="@trainingSession.Id" class="btn btn-sm btn-outline-primary">Edit</a>
 					}
-					@if (User.IsInRole("Practitioner"))
+					@if (User.IsInRole("Practitioner") && trainingSession.DateOfTheTraining >= today)
 					{
 						<a asp-controller="Attendances" asp-action="Create" asp-route-trainingSessionId="@trainingSession.Id" class="btn btn-sm btn-outline-success">Add Attendance</a>
 					}
