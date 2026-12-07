@@ -263,3 +263,9 @@ reportgenerator -reports:"BjjTracker.Tests\TestResults\*\coverage.cobertura.xml"
 Open `coverage-report/index.html` in a browser. The `TestResults` and `coverage-report` folders are generated and are not stored in Git.
 
 **Result:** 42 tests, all passing. The six services (`AcademyService`, `PractitionerService`, `TrainingSessionService`, `AttendanceService`, `SparringSessionService`, `TechniqueService`) have 100% line coverage.
+
+## Demo video
+
+[BJJ Tracker - Demo Video](https://www.youtube.com/watch?v=LirYQNDmAnw)
+
+A short video (about 5 minutes, without narration) that shows the guest mode, the academy, the practitioner and the administrator roles.
